@@ -679,8 +679,8 @@
             <div class="section-title">本命条文</div>
             <div class="destiny-tiaowen" id="destinyTiaowen"></div>
             
-            <div class="section-title">六亲考刻分析</div>
-            <div class="destiny-tiaowen" id="sixQinAnalysis"></div>
+            <!-- <div class="section-title">六亲考刻分析</div>
+            <div class="destiny-tiaowen" id="sixQinAnalysis"></div> -->
             
             <div class="section-title">流年条文 (1-100岁)</div>
             <div class="liunian-section">
@@ -766,7 +766,7 @@
                         renderBasicGrid(data.result);
                         renderGuaDisplay(data.result.hex_name);
                         renderDestinyTiaowen(data.result);
-                        renderSixQinAnalysis(data.result);
+                        // renderSixQinAnalysis(data.result);
                         renderLiunianTable(data.result.liunian);
                         
                         // 隐藏加载，显示结果
@@ -1082,95 +1082,85 @@
             const container = document.getElementById('sixQinAnalysis');
             let html = '';
             
-            // 检查是否有六亲验证结果
-            if (result.six_qin_verify && Object.keys(result.six_qin_verify.known_info).length > 0) {
-                const verify = result.six_qin_verify;
-                html += `
-                    <div class="destiny-header">
-                        <div class="destiny-info">
-                            <div class="destiny-info-item">六亲验证结果</div>
-                        </div>
-                    </div>
-                    <div style="background: rgba(212, 175, 55, 0.1); padding: 16px; border-radius: 12px; margin-bottom: 16px;">
-                        <div style="color: #8e9aaf; margin-bottom: 8px;">已知信息：</div>
-                        <div style="color: #f8f4e3; margin-bottom: 12px;">
-                            ${Object.entries(verify.known_info).map(([key, val]) => `<span style="display: inline-block; margin-right: 16px;"><strong>${key}：</strong>${val}</span>`).join('')}
-                        </div>
-                        <div style="color: #8e9aaf; margin-bottom: 8px;">刻别匹配度：</div>
-                        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-                            ${Object.entries(verify.match_scores).map(([kebie, score]) => `
-                                <div style="background: ${verify.verified_kebie === kebie ? 'rgba(212, 175, 55, 0.3)' : 'rgba(142, 154, 175, 0.1)'}; padding: 8px 16px; border-radius: 8px; border: 2px solid ${verify.verified_kebie === kebie ? '#d4af37' : 'rgba(142, 154, 175, 0.3)'};">
-                                    <div style="color: ${verify.verified_kebie === kebie ? '#ffd700' : '#c9a961'}; font-weight: bold;">${kebie}</div>
-                                    <div style="color: #f8f4e3; font-size: 14px;">匹配 ${score} 项</div>
-                                </div>
-                            `).join('')}
-                        </div>
-                        ${verify.verified_kebie ? `
-                            <div style="margin-top: 12px; padding: 12px; background: rgba(100, 200, 100, 0.15); border: 1px solid rgba(100, 200, 100, 0.4); border-radius: 8px;">
-                                <span style="color: #64c864; font-weight: bold;">✓ 推荐刻别：${verify.verified_kebie}</span>
+            try {
+                // 检查是否有父母生肖验证结果
+                if (result.six_qin_verify && Object.keys(result.six_qin_verify.known_info || {}).length > 0) {
+                    const verify = result.six_qin_verify;
+                    html += `
+                        <div class="destiny-header">
+                            <div class="destiny-info">
+                                <div class="destiny-info-item">父母生肖验证</div>
                             </div>
-                        ` : ''}
-                    </div>
-                `;
-            }
-            
-            // 显示六亲完整分析
-            if (result.six_qin_analysis) {
-                const analysis = result.six_qin_analysis;
-                html += `
-                    <div class="destiny-header">
-                        <div class="destiny-info">
-                            <div class="destiny-info-item">终局条文数：<span>${analysis.final_fortune}</span></div>
-                            <div class="destiny-info-item">断语：<span>${analysis.final_duanyu || '未找到'}</span></div>
                         </div>
-                    </div>
-                    <table class="destiny-table">
-                        <thead>
-                            <tr>
-                                <th>六亲类型</th>
-                                <th>条文数</th>
-                                <th>断语</th>
-                                <th>与终局差</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                `;
+                        <div style="background: rgba(212, 175, 55, 0.1); padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+                            <div style="color: #8e9aaf; margin-bottom: 8px;">已知信息：</div>
+                            <div style="color: #f8f4e3; margin-bottom: 12px;">
+                                ${Object.entries(verify.known_info).map(([key, val]) => `<span style="display: inline-block; margin-right: 16px;"><strong>${key}：</strong>${val}</span>`).join('')}
+                            </div>
+                            <div style="color: #8e9aaf; margin-bottom: 8px;">刻别匹配度：</div>
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                ${Object.entries(verify.match_scores || {}).map(([kebie, score]) => `
+                                    <div style="background: ${verify.verified_kebie === kebie ? 'rgba(212, 175, 55, 0.3)' : 'rgba(142, 154, 175, 0.1)'}; padding: 8px 16px; border-radius: 8px; border: 2px solid ${verify.verified_kebie === kebie ? '#d4af37' : 'rgba(142, 154, 175, 0.3)'};">
+                                        <div style="color: ${verify.verified_kebie === kebie ? '#ffd700' : '#c9a961'}; font-weight: bold;">${kebie}</div>
+                                        <div style="color: #f8f4e3; font-size: 14px;">匹配 ${score} 项</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ${verify.verified_kebie ? `
+                                <div style="margin-top: 12px; padding: 12px; background: rgba(100, 200, 100, 0.15); border: 1px solid rgba(100, 200, 100, 0.4); border-radius: 8px;">
+                                    <span style="color: #64c864; font-weight: bold;">✓ 推荐刻别：${verify.verified_kebie}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
                 
-                const qinTypes = ['父母', '兄弟', '妻财', '官鬼', '子孙'];
-                qinTypes.forEach(qinType => {
-                    if (analysis.qin_analysis && analysis.qin_analysis[qinType]) {
-                        const data = analysis.qin_analysis[qinType];
-                        if (data.fortune) {
-                            html += `
-                                <tr>
-                                    <td style="font-weight: bold;">${qinType}</td>
-                                    <td>${data.fortune.num}</td>
-                                    <td style="color: #d4af37;">${data.fortune.duanyu}</td>
-                                    <td>${data.closest_diff}</td>
-                                </tr>
-                            `;
-                        } else {
-                            html += `
-                                <tr>
-                                    <td style="font-weight: bold;">${qinType}</td>
-                                    <td colspan="3" style="color: #8e9aaf;">暂无非此刻别相关条文</td>
-                                </tr>
-                            `;
-                        }
+                // 显示父母相关分析
+                if (result.six_qin_analysis && result.six_qin_analysis.qin_analysis) {
+                    const analysis = result.six_qin_analysis;
+                    const parentData = analysis.qin_analysis['父母'];
+                    
+                    html += `
+                        <div class="destiny-header">
+                            <div class="destiny-info">
+                                <div class="destiny-info-item">终局条文数：<span>${analysis.final_fortune || '—'}</span></div>
+                                <div class="destiny-info-item">断语：<span>${analysis.final_duanyu || '未找到'}</span></div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    if (parentData && parentData.fortune) {
+                        html += `
+                            <table class="destiny-table">
+                                <thead>
+                                    <tr>
+                                        <th>类型</th>
+                                        <th>条文数</th>
+                                        <th>断语</th>
+                                        <th>与终局差</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight: bold;">父母</td>
+                                        <td>${parentData.fortune.num}</td>
+                                        <td style="color: #d4af37;">${parentData.fortune.duanyu}</td>
+                                        <td>${parentData.closest_diff}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        `;
                     }
-                });
-                
-                html += `
-                        </tbody>
-                    </table>
-                `;
+                }
+            } catch (e) {
+                console.error('渲染六亲考刻分析出错:', e);
             }
             
             if (!html) {
                 html = `
                     <div style="color: #8e9aaf; text-align: center; padding: 40px;">
                         <p>六亲考刻分析数据暂不可用</p>
-                        <p style="font-size: 12px; color: #666; margin-top: 10px;">在首页填写六亲信息后重新推演可获得更准确的结果</p>
+                        <p style="font-size: 12px; color: #666; margin-top: 10px;">在首页选择父母生肖后重新推演可获得更准确的结果</p>
                     </div>
                 `;
             }

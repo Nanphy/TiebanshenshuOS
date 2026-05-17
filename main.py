@@ -957,14 +957,13 @@ class TieBanDataLoader:
             return ("", "")
     
     def verify_kebie_by_six_qin(self, known_info, possible_kebies=None):
-        """通过已知六亲信息验证刻别
+        """通过已知六亲信息验证刻别（简化版，只处理父母生肖）
         
         参数：
             known_info: 已知六亲信息字典
                 {
-                    "父母": "属鼠",  # 父母生肖描述
-                    "兄弟": "二人",  # 兄弟数量描述
-                    ...
+                    "父亲生肖": "鼠",  # 父亲生肖
+                    "母亲生肖": "猴"   # 母亲生肖
                 }
             possible_kebies: 可能的刻别列表，默认["初刻", "正刻"]
         
@@ -975,15 +974,24 @@ class TieBanDataLoader:
             possible_kebies = ["初刻", "正刻"]
         
         match_scores = {}
-        for kebie in possible_kebies:
-            score = 0
-            for qin_type, known_desc in known_info.items():
-                fortunes = self.get_six_qin_fortunes(qin_type, kebie)
-                for fort in fortunes:
-                    if known_desc in fort["duanyu"]:
-                        score += 1
-                        break  # 每个六亲类型只算一次匹配
-            match_scores[kebie] = score
+        try:
+            for kebie in possible_kebies:
+                score = 0
+                # 获取父母相关的条文
+                parent_fortunes = self.get_six_qin_fortunes("父母", kebie)
+                
+                for key, zodiac in known_info.items():
+                    if zodiac and "生肖" in key:
+                        search_text = f"属{zodiac}"
+                        for fort in parent_fortunes:
+                            if search_text in fort["duanyu"] or zodiac in fort["duanyu"]:
+                                score += 1
+                                break
+                
+                match_scores[kebie] = score
+        except Exception as e:
+            print(f"  [警告] 六亲考刻验证出错: {e}")
+            return None, {}
         
         # 找出匹配度最高的刻别
         if match_scores:
@@ -992,7 +1000,7 @@ class TieBanDataLoader:
         return None, {}
     
     def get_six_qin_complete_analysis(self, main_num, ke_gan_num, kebie):
-        """获取完整的六亲考刻分析
+        """获取完整的六亲考刻分析（简化版，只针对父母）
         
         参数：
             main_num: 本命基数
@@ -1002,39 +1010,47 @@ class TieBanDataLoader:
         返回：
             六亲分析结果
         """
-        analysis = {}
-        
-        # 计算终局条文数（铁板核心公式）
-        final_fortune = calculate_tieban_fortune(main_num, ke_gan_num)
-        
-        # 获取终局条文的断语
-        final_duanyu, final_age = self.get_fortune_duanyu(final_fortune)
-        
-        # 分析每个六亲类型
-        qin_types = ["父母", "兄弟", "妻财", "官鬼", "子孙"]
-        for qin_type in qin_types:
-            fortunes = self.get_six_qin_fortunes(qin_type, kebie)
+        try:
+            analysis = {}
+            
+            # 计算终局条文数（铁板核心公式）
+            final_fortune = calculate_tieban_fortune(main_num, ke_gan_num)
+            
+            # 获取终局条文的断语
+            final_duanyu, final_age = self.get_fortune_duanyu(final_fortune)
+            
+            # 只分析父母相关的条文
+            parent_fortunes = self.get_six_qin_fortunes("父母", kebie)
+            
             # 找到最接近终局条文数的条文
             closest_fortune = None
             min_diff = float('inf')
-            for fort in fortunes:
+            for fort in parent_fortunes:
                 diff = abs(fort["num"] - final_fortune)
                 if diff < min_diff:
                     min_diff = diff
                     closest_fortune = fort
             
-            analysis[qin_type] = {
+            analysis["父母"] = {
                 "fortune": closest_fortune,
                 "closest_diff": min_diff,
-                "all_fortunes": fortunes[:5]  # 返回前5条参考
+                "all_fortunes": parent_fortunes[:5]  # 返回前5条参考
             }
-        
-        return {
-            "final_fortune": final_fortune,
-            "final_duanyu": final_duanyu,
-            "final_age": final_age,
-            "qin_analysis": analysis
-        }
+            
+            return {
+                "final_fortune": final_fortune,
+                "final_duanyu": final_duanyu,
+                "final_age": final_age,
+                "qin_analysis": analysis
+            }
+        except Exception as e:
+            print(f"  [警告] 六亲考刻分析出错: {e}")
+            return {
+                "final_fortune": 0,
+                "final_duanyu": "",
+                "final_age": "",
+                "qin_analysis": {}
+            }
 
 # ==============================================================================
 # 3. Calculator
@@ -1382,26 +1398,34 @@ class TieBanCalculator:
             
         details['liunian'] = liunian
         
-        # Step 9: 六亲考刻分析
-        # 获取六亲完整分析
-        legacy_moment = "初刻" if ke_gan_num <= 4 else "正刻"
-        six_qin_analysis = self.db.get_six_qin_complete_analysis(main_num, ke_gan_num, legacy_moment)
-        details['six_qin_analysis'] = six_qin_analysis
-        
-        # 检查是否有六亲验证信息
-        if 'six_qin_info' in payload:
-            known_info = payload['six_qin_info']
-            # 验证所有可能的刻别
-            all_kebies = ["初刻", "一刻", "二刻", "三刻", "四刻", "五刻", "六刻", "正刻"]
-            # 映射到初刻/正刻
-            possible_kebies = ["初刻", "正刻"]
-            
-            verified_kebie, match_scores = self.db.verify_kebie_by_six_qin(known_info, possible_kebies)
-            details['six_qin_verify'] = {
-                'known_info': known_info,
-                'verified_kebie': verified_kebie,
-                'match_scores': match_scores
-            }
+        # Step 9: 六亲考刻分析（临时禁用）
+        # try:
+        #     # 获取六亲完整分析
+        #     legacy_moment = "初刻" if ke_gan_num <= 4 else "正刻"
+        #     six_qin_analysis = self.db.get_six_qin_complete_analysis(main_num, ke_gan_num, legacy_moment)
+        #     details['six_qin_analysis'] = six_qin_analysis
+        #     
+        #     # 检查是否有六亲验证信息
+        #     if 'six_qin_info' in payload and payload['six_qin_info']:
+        #         known_info = payload['six_qin_info']
+        #         # 映射到初刻/正刻
+        #         possible_kebies = ["初刻", "正刻"]
+        #         
+        #         verified_kebie, match_scores = self.db.verify_kebie_by_six_qin(known_info, possible_kebies)
+        #         details['six_qin_verify'] = {
+        #             'known_info': known_info,
+        #             'verified_kebie': verified_kebie,
+        #             'match_scores': match_scores
+        #         }
+        # except Exception as e:
+        #     print(f"  [警告] 六亲考刻分析出错，已跳过: {e}")
+        #     # 即使六亲考刻出错，也要保证有基本结构，防止前端报错
+        #     details['six_qin_analysis'] = {
+        #         "final_fortune": 0,
+        #         "final_duanyu": "",
+        #         "final_age": "",
+        #         "qin_analysis": {}
+        #     }
         
         return details
 

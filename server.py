@@ -131,6 +131,7 @@ class TBServer(BaseHTTPRequestHandler):
             # 解析数据
             data = json.loads(post_data.decode('utf-8'))
             gender = data.get('gender', '男')
+            six_qin_info = data.get('six_qin_info', {})
 
             birth = data.get('birth', {})
             dt_birth = datetime.datetime(
@@ -151,6 +152,7 @@ class TBServer(BaseHTTPRequestHandler):
             )
 
             print(f">>> 时间解析完成")
+            print(f">>> 六亲信息: {six_qin_info}")
 
             # 转换为八字
             info_b = convert_to_bazi_info(dt_birth)
@@ -174,19 +176,34 @@ class TBServer(BaseHTTPRequestHandler):
             result = calc.calculate({
                 'birth_info': info_b,
                 'query_info': info_q,
-                'gender': gender
+                'gender': gender,
+                'six_qin_info': six_qin_info
             })
-            print(f">>> 排盘完成")
-
+            print(f">>> 排盘完成，正在准备响应...")
+            
+            # 清理结果，确保只包含可JSON序列化的内容
+            def clean(obj):
+                if isinstance(obj, dict):
+                    return {k: clean(v) for k, v in obj.items()}
+                elif isinstance(obj, list):
+                    return [clean(x) for x in obj]
+                elif isinstance(obj, (int, float, str, bool)) or obj is None:
+                    return obj
+                else:
+                    return str(obj)
+            
+            cleaned_result = clean(result)
+            
             # 返回结果
             response = {
                 'success': True,
                 'info_b': info_b,
                 'info_q': info_q,
                 'gender': gender,
-                'result': result
+                'result': cleaned_result
             }
 
+            print(f">>> 正在发送响应...")
             self._set_headers('application/json')
             self.wfile.write(json.dumps(response, ensure_ascii=False).encode('utf-8'))
             print(f">>> 响应已发送")

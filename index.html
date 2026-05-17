@@ -357,39 +357,51 @@
                     </div>
                 </div>
             </div>
-
-            <!-- 六亲考刻信息（可选） -->
-            <div class="form-group">
+            
+            <!-- 六亲考刻信息（可选，临时隐藏） -->
+            <!-- <div class="form-group">
                 <div class="group-title">👨‍👩‍👧‍👦 六亲考刻（可选）</div>
-                <div class="input-hint" style="margin-bottom: 16px;">如有已知六亲信息，可填写用于验证刻别</div>
+                <div class="input-hint" style="margin-bottom: 16px;">如有已知父母生肖，可选择用于验证刻别</div>
                 <div class="form-row">
                     <div class="form-item">
-                        <label class="form-label">父母</label>
-                        <input type="text" class="form-input" id="qinParents" placeholder="如：属马、长寿等">
+                        <label class="form-label">父亲生肖</label>
+                        <select class="form-select" id="fatherZodiac">
+                            <option value="">请选择（可选）</option>
+                            <option value="鼠">鼠</option>
+                            <option value="牛">牛</option>
+                            <option value="虎">虎</option>
+                            <option value="兔">兔</option>
+                            <option value="龙">龙</option>
+                            <option value="蛇">蛇</option>
+                            <option value="马">马</option>
+                            <option value="羊">羊</option>
+                            <option value="猴">猴</option>
+                            <option value="鸡">鸡</option>
+                            <option value="狗">狗</option>
+                            <option value="猪">猪</option>
+                        </select>
                     </div>
                     <div class="form-item">
-                        <label class="form-label">兄弟</label>
-                        <input type="text" class="form-input" id="qinBrothers" placeholder="如：二人、富贵等">
+                        <label class="form-label">母亲生肖</label>
+                        <select class="form-select" id="motherZodiac">
+                            <option value="">请选择（可选）</option>
+                            <option value="鼠">鼠</option>
+                            <option value="牛">牛</option>
+                            <option value="虎">虎</option>
+                            <option value="兔">兔</option>
+                            <option value="龙">龙</option>
+                            <option value="蛇">蛇</option>
+                            <option value="马">马</option>
+                            <option value="羊">羊</option>
+                            <option value="猴">猴</option>
+                            <option value="鸡">鸡</option>
+                            <option value="狗">狗</option>
+                            <option value="猪">猪</option>
+                        </select>
                     </div>
                 </div>
-                <div class="form-row">
-                    <div class="form-item">
-                        <label class="form-label">妻财</label>
-                        <input type="text" class="form-input" id="qinWealth" placeholder="如：美貌、富有等">
-                    </div>
-                    <div class="form-item">
-                        <label class="form-label">官鬼</label>
-                        <input type="text" class="form-input" id="qinOfficial" placeholder="如：做官、有灾等">
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-item">
-                        <label class="form-label">子孙</label>
-                        <input type="text" class="form-input" id="qinChildren" placeholder="如：贤孝、多子等">
-                    </div>
-                </div>
-            </div>
-
+            </div> -->
+            
             <!-- 提交按钮 -->
             <button type="submit" class="submit-btn">🌸 开 始 推 演 🌸</button>
         </form>
@@ -552,22 +564,16 @@
                         day: now.getDate(),
                         hour: now.getHours(),
                         minute: now.getMinutes()
-                    },
-                    six_qin_info: {}
+                    }
+                    // six_qin_info: {}
                 };
                 
-                // 收集六亲信息
-                const qinParents = document.getElementById('qinParents').value.trim();
-                const qinBrothers = document.getElementById('qinBrothers').value.trim();
-                const qinWealth = document.getElementById('qinWealth').value.trim();
-                const qinOfficial = document.getElementById('qinOfficial').value.trim();
-                const qinChildren = document.getElementById('qinChildren').value.trim();
+                // 收集父母生肖信息（临时禁用）
+                // const fatherZodiac = document.getElementById('fatherZodiac').value;
+                // const motherZodiac = document.getElementById('motherZodiac').value;
                 
-                if (qinParents) formData.six_qin_info['父母'] = qinParents;
-                if (qinBrothers) formData.six_qin_info['兄弟'] = qinBrothers;
-                if (qinWealth) formData.six_qin_info['妻财'] = qinWealth;
-                if (qinOfficial) formData.six_qin_info['官鬼'] = qinOfficial;
-                if (qinChildren) formData.six_qin_info['子孙'] = qinChildren;
+                // if (fatherZodiac) formData.six_qin_info['父亲生肖'] = fatherZodiac;
+                // if (motherZodiac) formData.six_qin_info['母亲生肖'] = motherZodiac;
 
                 try {
                     setLoadingState(true);
@@ -674,14 +680,11 @@
                     if (formData.query.minute) document.getElementById('queryMinute').value = formData.query.minute;
                 }
                 
-                // 恢复六亲信息
-                if (formData.six_qin_info) {
-                    if (formData.six_qin_info['父母']) document.getElementById('qinParents').value = formData.six_qin_info['父母'];
-                    if (formData.six_qin_info['兄弟']) document.getElementById('qinBrothers').value = formData.six_qin_info['兄弟'];
-                    if (formData.six_qin_info['妻财']) document.getElementById('qinWealth').value = formData.six_qin_info['妻财'];
-                    if (formData.six_qin_info['官鬼']) document.getElementById('qinOfficial').value = formData.six_qin_info['官鬼'];
-                    if (formData.six_qin_info['子孙']) document.getElementById('qinChildren').value = formData.six_qin_info['子孙'];
-                }
+                // 恢复父母生肖信息（临时禁用）
+                // if (formData.six_qin_info) {
+                //     if (formData.six_qin_info['父亲生肖']) document.getElementById('fatherZodiac').value = formData.six_qin_info['父亲生肖'];
+                //     if (formData.six_qin_info['母亲生肖']) document.getElementById('motherZodiac').value = formData.six_qin_info['母亲生肖'];
+                // }
 
                 console.log('表单数据恢复成功');
             } catch (e) {
