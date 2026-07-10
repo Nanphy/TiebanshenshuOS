@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铁板神数排盘系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20260718">
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <div class="title-container">
+                <h1 class="page-title">铁板神数</h1>
+            </div>
+            <div class="page-subtitle">传统命理排盘系统</div>
+            <div class="page-description">八字转换 · 命数计算 · 流年条文 · 断语查询</div>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-section">
+                <div class="form-section-title">
+                    <span class="title-decoration"></span>
+                    基本信息
+                    <span class="title-decoration"></span>
+                </div>
+                <div class="form-group">
+                    <div class="gender-group">
+                        <div class="gender-option selected" onclick="selectGender('男')">男</div>
+                        <div class="gender-option" onclick="selectGender('女')">女</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <div class="form-section-title">
+                    <span class="title-decoration"></span>
+                    出生信息
+                    <span class="title-decoration"></span>
+                </div>
+                <div class="form-group">
+                    <div class="form-label">出生日期</div>
+                    <div class="date-input-group">
+                        <input type="text" class="date-input" id="birth_year" placeholder="年" value="1990" maxlength="4">
+                        <span class="date-separator">年</span>
+                        <input type="text" class="date-input" id="birth_month" placeholder="月" value="01" maxlength="2">
+                        <span class="date-separator">月</span>
+                        <input type="text" class="date-input" id="birth_day" placeholder="日" value="01" maxlength="2">
+                        <span class="date-separator">日</span>
+                        <input type="text" class="date-input" id="birth_hour" placeholder="时" value="12" maxlength="2">
+                        <span class="date-separator">时</span>
+                        <input type="text" class="date-input" id="birth_minute" placeholder="分" value="00" maxlength="2">
+                        <span class="date-separator">分</span>
+                    </div>
+                </div>
+                <div class="form-tip">提示：晚子时（23:00-24:00）会自动按次日早子时处理</div>
+            </div>
+        </div>
+        
+        <div class="form-container full-width">
+            <div class="form-section">
+                <div class="form-section-title">
+                    <span class="title-decoration"></span>
+                    求测信息
+                    <span class="title-decoration"></span>
+                </div>
+                <div class="form-group double">
+                    <div>
+                        <div class="form-label">求测日期</div>
+                        <input type="text" class="form-input" id="query_date" placeholder="YYYY-MM-DD" value="{{ today }}">
+                    </div>
+                    <div>
+                        <div class="form-label">求测时间</div>
+                        <input type="text" class="form-input" id="query_time" placeholder="HH:MM" value="10:00">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-container full-width">
+            <div class="form-section">
+                <div class="form-section-title">
+                    <span class="title-decoration"></span>
+                    考刻验证（输入已知六亲生肖）
+                    <span class="title-decoration"></span>
+                </div>
+                <div class="form-group">
+                    <div class="liuqin-selector">
+                        <div class="liuqin-row">
+                            <span class="liuqin-label">父亲:</span>
+                            <select class="liuqin-select" id="liuqin_father">
+                                <option value="">请选择</option>
+                                <option value="鼠">鼠</option>
+                                <option value="牛">牛</option>
+                                <option value="虎">虎</option>
+                                <option value="兔">兔</option>
+                                <option value="龙">龙</option>
+                                <option value="蛇">蛇</option>
+                                <option value="马">马</option>
+                                <option value="羊">羊</option>
+                                <option value="猴">猴</option>
+                                <option value="鸡">鸡</option>
+                                <option value="狗">狗</option>
+                                <option value="猪">猪</option>
+                            </select>
+                        </div>
+                        <div class="liuqin-row">
+                            <span class="liuqin-label">母亲:</span>
+                            <select class="liuqin-select" id="liuqin_mother">
+                                <option value="">请选择</option>
+                                <option value="鼠">鼠</option>
+                                <option value="牛">牛</option>
+                                <option value="虎">虎</option>
+                                <option value="兔">兔</option>
+                                <option value="龙">龙</option>
+                                <option value="蛇">蛇</option>
+                                <option value="马">马</option>
+                                <option value="羊">羊</option>
+                                <option value="猴">猴</option>
+                                <option value="鸡">鸡</option>
+                                <option value="狗">狗</option>
+                                <option value="猪">猪</option>
+                            </select>
+                        </div>
+                        <div class="liuqin-row">
+                            <span class="liuqin-label">兄弟:</span>
+                            <select class="liuqin-select" id="liuqin_brother">
+                                <option value="">请选择</option>
+                                <option value="鼠">鼠</option>
+                                <option value="牛">牛</option>
+                                <option value="虎">虎</option>
+                                <option value="兔">兔</option>
+                                <option value="龙">龙</option>
+                                <option value="蛇">蛇</option>
+                                <option value="马">马</option>
+                                <option value="羊">羊</option>
+                                <option value="猴">猴</option>
+                                <option value="鸡">鸡</option>
+                                <option value="狗">狗</option>
+                                <option value="猪">猪</option>
+                            </select>
+                        </div>
+                        <div class="liuqin-row">
+                            <span class="liuqin-label">配偶:</span>
+                            <select class="liuqin-select" id="liuqin_spouse">
+                                <option value="">请选择</option>
+                                <option value="鼠">鼠</option>
+                                <option value="牛">牛</option>
+                                <option value="虎">虎</option>
+                                <option value="兔">兔</option>
+                                <option value="龙">龙</option>
+                                <option value="蛇">蛇</option>
+                                <option value="马">马</option>
+                                <option value="羊">羊</option>
+                                <option value="猴">猴</option>
+                                <option value="鸡">鸡</option>
+                                <option value="狗">狗</option>
+                                <option value="猪">猪</option>
+                            </select>
+                        </div>
+                        <div class="liuqin-row">
+                            <span class="liuqin-label">子女:</span>
+                            <select class="liuqin-select" id="liuqin_children">
+                                <option value="">请选择</option>
+                                <option value="鼠">鼠</option>
+                                <option value="牛">牛</option>
+                                <option value="虎">虎</option>
+                                <option value="兔">兔</option>
+                                <option value="龙">龙</option>
+                                <option value="蛇">蛇</option>
+                                <option value="马">马</option>
+                                <option value="羊">羊</option>
+                                <option value="猴">猴</option>
+                                <option value="鸡">鸡</option>
+                                <option value="狗">狗</option>
+                                <option value="猪">猪</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-tip">提示：输入已知六亲的生肖可进行考刻验证，提高排盘精度</div>
+            </div>
+        </div>
+        
+        <div class="submit-container">
+            <button class="submit-btn" onclick="submitForm()">
+                <span class="btn-text">开始排盘</span>
+                <span class="btn-decoration"></span>
+            </button>
+        </div>
+        
+        <div class="result-container">
+            <div class="result-section">
+                <div class="result-section-title">
+                    <span class="title-icon">●</span>
+                    基础排盘
+                </div>
+                <div id="basic_result" class="result-content"></div>
+            </div>
+            
+            <div class="result-section">
+                <div class="result-section-title">
+                    <span class="title-icon">●</span>
+                    本命条文
+                </div>
+                <div id="destiny_result" class="result-content"></div>
+            </div>
+        </div>
+        
+        <div class="result-container full-width">
+            <div class="result-section">
+                <div class="result-section-title">
+                    <span class="title-icon">●</span>
+                    考刻定分
+                </div>
+                <div id="keke_result" class="result-content"></div>
+            </div>
+        </div>
+        
+        <div class="result-container full-width">
+            <div class="result-section">
+                <div class="result-section-title">
+                    <span class="title-icon">●</span>
+                    流年条文 (1-100岁)
+                </div>
+                <div id="liunian_result" class="result-content"></div>
+            </div>
+        </div>
+        
+        <div class="page-footer">
+            <div class="footer-line"></div>
+            <p>铁板神数 · 传统文化精粹</p>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

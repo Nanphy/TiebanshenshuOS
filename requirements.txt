@@ -1,0 +1,7 @@
+pandas>=2.0.0
+cnlunar>=0.2.0
+flask>=2.0.0
+numpy>=1.22.0
+python-dateutil>=2.8.0
+pytz>=2020.1
+tzdata>=2022.7

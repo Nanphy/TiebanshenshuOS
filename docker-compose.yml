@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  tieban-shenshu:
+    build: .
+    container_name: tieban-shenshu
+    ports:
+      - "7860:7860"
+    volumes:
+      - ./DB:/app/DB
+      - ./output:/app/output
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
